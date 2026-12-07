@@ -33,7 +33,6 @@ int save_to_data_txt(const char *filename, const int *arr, int n) {
     if (!file) {
         return 0; // Ошибка открытия файла
     }
-    fprintf(file, "%d\n", n); // Первой строкой записываем размер N
     for (int i = 0; i < n; i++) {
         fprintf(file, "%d ", arr[i]);
     }

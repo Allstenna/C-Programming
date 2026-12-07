@@ -2,13 +2,7 @@
 #define MODULE4_H
 
 #include <stddef.h>
-
-typedef struct {
-    const char *name;
-    long long comparisons;
-    long long swaps;
-    double time_ms;
-} SortResult;
+#include "types.h"
 
 SortResult heap_sort(int *arr, int n);
 SortResult counting_sort(int *arr, int n);

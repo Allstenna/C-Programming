@@ -59,7 +59,7 @@ SortResult heap_sort(int *arr, int n) {
 
     for (int i = n - 1; i > 0; i--) {
         swap(&arr[0], &arr[i]);
-        res->swaps++;
+        res.swaps++;
         heapify(arr, i, 0, &res);
     }
 
@@ -73,7 +73,7 @@ SortResult counting_sort(int *arr, int n) {
     if (n <= 1) return res;
 
     if (has_negative(arr, n)) {
-        res.name = "подсчетом (ошибка: есть < 0)";
+        snprintf(res.name, sizeof(res.name), "подсчетом (ошибка: есть < 0)");
         return res;
     }
 
@@ -89,7 +89,7 @@ SortResult counting_sort(int *arr, int n) {
 
     int *count = (int *)calloc(max_val + 1, sizeof(int));
     if (!count) {
-        res.name = "подсчетом (ошибка памяти)";
+        snprintf(res.name, sizeof(res.name), "подсчетом (ошибка памяти)");
         return res;
     }
 
@@ -117,7 +117,7 @@ SortResult radix_sort(int *arr, int n) {
     if (n <= 1) return res;
 
     if (has_negative(arr, n)) {
-        res.name = "поразрядная (ошибка: есть < 0)";
+        snprintf(res.name, sizeof(res.name), "поразрядная (ошибка: есть < 0)");
         return res;
     }
 
@@ -133,7 +133,7 @@ SortResult radix_sort(int *arr, int n) {
 
     int *output = (int *)malloc(n * sizeof(int));
     if (!output) {
-        res.name = "поразрядная (ошибка памяти)";
+        snprintf(res.name, sizeof(res.name), "поразрядная (ошибка памяти)");
         return res;
     }
 
@@ -181,8 +181,17 @@ int* read_data_file(const char *filename, int *n) {
         return NULL;
     }
 
-    int val;
-    while (fscanf(file, "%d", &val) == 1) {
+    char token[128];
+    while (fscanf(file, "%127s", token) == 1) {
+        char *endptr;
+        long val = strtol(token, &endptr, 10);
+        if (*endptr != '\0') {
+            printf("Ошибка: В файле '%s' найдены недопустимые символы: \"%s\"\n", filename, token);
+            free(arr);
+            fclose(file);
+            *n = 0;
+            return NULL;
+        }
         if (count >= capacity) {
             capacity *= 2;
             int *temp = (int *)realloc(arr, capacity * sizeof(int));
@@ -194,13 +203,22 @@ int* read_data_file(const char *filename, int *n) {
             }
             arr = temp;
         }
-        arr[count++] = val;
+        arr[count++] = (int)val;
     }
 
     fclose(file);
+
+    if (count == 0) {
+        printf("Ошибка: Файл '%s' пуст.\n", filename);
+        free(arr);
+        *n = 0;
+        return NULL;
+    }
+
     *n = count;
     return arr;
 }
+
 
 // Вывод таблицы результатов в консоль
 void print_results_table(const SortResult *results, int count) {
